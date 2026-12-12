@@ -1,0 +1,106 @@
+void TimelineClip::mouseDown(const juce::MouseEvent& event)
+{
+    selected = true;
+
+    if (onSelected)
+        onSelected(this);
+
+    activeResizeEdge = getResizeEdge(event.x);
+
+    dragging = true;
+
+    dragStartX = event.getScreenX();
+
+    originalX = getX();
+    originalWidth = getWidth();
+
+    originalStartTime = startTime;
+    originalDuration = duration;
+    originalSourceOffset = sourceOffset;
+
+    repaint();
+}
+
+void TimelineClip::mouseDrag(const juce::MouseEvent& event)
+{
+    if (!dragging)
+        return;
+
+    const int deltaX =
+        event.getScreenX() - dragStartX;
+
+    const double deltaSeconds =
+        static_cast<double>(deltaX) / pixelsPerSecond;
+
+    if (activeResizeEdge == ResizeEdge::None)
+    {
+        const double newStartTime = juce::jmax(
+            0.0,
+            originalStartTime + deltaSeconds
+        );
+
+        setStartTime(newStartTime);
+
+        if (onMoved)
+            onMoved(this, newStartTime);
+    }
+    else if (activeResizeEdge == ResizeEdge::Right)
+    {
+        const double newDuration = juce::jmax(
+            0.01,
+            originalDuration + deltaSeconds
+        );
+
+        setDuration(newDuration);
+
+        if (onResized)
+        {
+            onResized(
+                this,
+                originalStartTime,
+                newDuration
+            );
+        }
+    }
+    else if (activeResizeEdge == ResizeEdge::Left)
+    {
+        const double newStartTime = juce::jmax(
+            0.0,
+            originalStartTime + deltaSeconds
+        );
+
+        const double actualDelta =
+            newStartTime - originalStartTime;
+
+        const double newDuration = juce::jmax(
+            0.01,
+            originalDuration - actualDelta
+        );
+
+        const double newSourceOffset = juce::jmax(
+            0.0,
+            originalSourceOffset + actualDelta
+        );
+
+        setStartTime(newStartTime);
+        setDuration(newDuration);
+        setSourceOffset(newSourceOffset);
+
+        if (onResized)
+        {
+            onResized(
+                this,
+                newStartTime,
+                newDuration
+            );
+        }
+    }
+}
+
+void TimelineClip::mouseUp(const juce::MouseEvent& event)
+{
+    juce::ignoreUnused(event);
+
+    dragging = false;
+    activeResizeEdge = ResizeEdge::None;
+}

@@ -1,0 +1,38 @@
+#pragma once
+
+#include <JuceHeader.h>
+#include "AudioEngine.h"
+#include "PluginHost.h"
+#include "TrackManager.h"
+#include "MidiEngine.h"
+#include "Mixer.h"
+
+class MainComponent : public juce::Component
+{
+public:
+    MainComponent();
+    ~MainComponent() override = default;
+
+    void paint(juce::Graphics&) override;
+    void resized() override;
+
+private:
+    AudioEngine audioEngine;
+    PluginHost pluginHost;
+    TrackManager trackManager;
+    MidiEngine midiEngine;
+    Mixer mixer;
+
+    juce::Label title;
+    juce::TextButton addTrackButton {"ADD TRACK"};
+    juce::TextButton instrumentButton {"INSTRUMENTS"};
+    juce::TextButton mixerButton {"MIXER"};
+    juce::TextButton recordButton {"RECORD"};
+
+    juce::Label status;
+
+    void addTrack();
+    void showPlugins();
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(MainComponent)
+};

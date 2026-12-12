@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run FusionOdysseyPro",
+            "type": "cppvsdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/Builds/Windows/FusionDAW_artefacts/Release/FusionOdysseyPro.exe",
+            "args": [],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "console": "internalConsole",
+            "preLaunchTask": "Build FusionOdysseyPro (Release)"
+        }
+    ]
+}

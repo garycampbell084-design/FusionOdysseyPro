@@ -1,0 +1,8 @@
+# Build output
+Builds/Windows/x64/
+Builds/Windows/.vs/
+Builds/Windows/FusionDAW.sln
+Builds/Mac/build/
+*.user
+*.suo
+.DS_Store

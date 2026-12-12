@@ -1,0 +1,125 @@
+#include "MainComponent.h"
+
+MainComponent::MainComponent()
+{
+    setSize(1400, 850);
+
+    title.setText(
+        "FUSION DAW",
+        juce::dontSendNotification
+    );
+
+    title.setFont(juce::Font(30.0f, juce::Font::bold));
+    title.setColour(
+        juce::Label::textColourId,
+        juce::Colours::white
+    );
+
+    addAndMakeVisible(title);
+
+    addAndMakeVisible(addTrackButton);
+    addAndMakeVisible(instrumentButton);
+    addAndMakeVisible(mixerButton);
+    addAndMakeVisible(recordButton);
+    addAndMakeVisible(status);
+
+    addTrackButton.onClick = [this]()
+    {
+        addTrack();
+    };
+
+    instrumentButton.onClick = [this]()
+    {
+        showPlugins();
+    };
+
+    mixerButton.onClick = [this]()
+    {
+        status.setText(
+            "Mixer module selected",
+            juce::dontSendNotification
+        );
+    };
+
+    recordButton.onClick = [this]()
+    {
+        status.setText(
+            "Recording module foundation ready",
+            juce::dontSendNotification
+        );
+    };
+
+    status.setText(
+        "Audio engine initialized",
+        juce::dontSendNotification
+    );
+
+    status.setColour(
+        juce::Label::textColourId,
+        juce::Colours::lightgreen
+    );
+}
+
+void MainComponent::paint(juce::Graphics& g)
+{
+    g.fillAll(juce::Colour(0xff171923));
+
+    g.setColour(juce::Colour(0xff252a38));
+    g.fillRect(0, 75, getWidth(), 55);
+
+    g.setColour(juce::Colour(0xff353b4d));
+    g.drawRect(10, 145, getWidth() - 20, 470, 1);
+
+    g.setColour(juce::Colours::white);
+    g.setFont(18.0f);
+
+    g.drawText(
+        "ARRANGEMENT / MULTITRACK",
+        25, 155, 500, 30,
+        juce::Justification::left
+    );
+
+    g.drawText(
+        "TIMELINE",
+        25, 205, 150, 25,
+        juce::Justification::left
+    );
+}
+
+void MainComponent::resized()
+{
+    title.setBounds(20, 15, 300, 50);
+
+    addTrackButton.setBounds(20, 85, 130, 35);
+    instrumentButton.setBounds(165, 85, 150, 35);
+    mixerButton.setBounds(330, 85, 110, 35);
+    recordButton.setBounds(455, 85, 110, 35);
+
+    status.setBounds(20, 650, 600, 40);
+}
+
+void MainComponent::addTrack()
+{
+    int id = trackManager.addTrack(
+        "Audio Track " +
+        juce::String(trackManager.getTracks().size() + 1)
+    );
+
+    status.setText(
+        "Track " + juce::String(id) + " created",
+        juce::dontSendNotification
+    );
+
+    repaint();
+}
+
+void MainComponent::showPlugins()
+{
+    auto plugins = pluginHost.getAvailablePlugins();
+
+    status.setText(
+        "Registered plugins: " +
+        juce::String(plugins.size()),
+        juce::dontSendNotification
+    );
+}
